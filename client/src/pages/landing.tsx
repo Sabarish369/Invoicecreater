@@ -53,10 +53,12 @@ export default function Landing() {
                 Start Creating
               </Button>
             </Link>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-6">
-              <Download className="mr-2 h-5 w-5" />
-              Try Demo
-            </Button>
+            <Link href="/generator">
+              <Button variant="outline" size="lg" className="text-lg px-8 py-6">
+                <Download className="mr-2 h-5 w-5" />
+                Try Demo
+              </Button>
+            </Link>
           </div>
         </div>
       </section>
