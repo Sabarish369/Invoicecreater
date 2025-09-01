@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Trash2, Plus, User, Building, FileText, Save, Download } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Trash2, Plus, User, Building, FileText, Save, Download, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from "react";
 
 interface InvoiceFormProps {
   invoice: Invoice;
@@ -27,11 +29,46 @@ export function InvoiceForm({
   onDownloadPDF,
 }: InvoiceFormProps) {
   const { toast } = useToast();
+  const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
+  
   const form = useForm<Invoice>({
     resolver: zodResolver(invoiceSchema),
     defaultValues: invoice,
     values: invoice,
+    mode: "onChange", // Enable real-time validation
   });
+
+  // Validate individual fields and show feedback
+  const validateField = (field: string, value: any) => {
+    try {
+      if (field === 'fromEmail' || field === 'clientEmail') {
+        if (value && value !== '') {
+          // For email fields, validate email format
+          const emailSchema = invoiceSchema.shape[field as keyof typeof invoiceSchema.shape];
+          emailSchema.parse(value);
+        }
+      } else if (field === 'fromName' || field === 'clientName' || field === 'number') {
+        // For required string fields
+        const fieldSchema = invoiceSchema.shape[field as keyof typeof invoiceSchema.shape];
+        fieldSchema.parse(value);
+      }
+      
+      // Clear error if validation passes
+      setValidationErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    } catch (error: any) {
+      // Set error message if validation fails
+      if (error.errors && error.errors.length > 0) {
+        setValidationErrors(prev => ({
+          ...prev,
+          [field]: error.errors[0].message
+        }));
+      }
+    }
+  };
 
   const updateLineItem = (index: number, field: keyof LineItem, value: string | number) => {
     const newLineItems = [...invoice.lineItems];
@@ -67,8 +104,19 @@ export function InvoiceForm({
                 data-testid="input-from-name"
                 placeholder="Your Business Name"
                 value={invoice.fromName}
-                onChange={(e) => onUpdateInvoice({ fromName: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdateInvoice({ fromName: value });
+                  validateField('fromName', value);
+                }}
+                className={validationErrors.fromName ? "border-destructive" : ""}
               />
+              {validationErrors.fromName && (
+                <div className="flex items-center text-sm text-destructive mt-1">
+                  <AlertCircle className="h-4 w-4 mr-1" />
+                  {validationErrors.fromName}
+                </div>
+              )}
             </div>
             <div>
               <Label htmlFor="fromEmail">Email *</Label>
@@ -78,8 +126,22 @@ export function InvoiceForm({
                 type="email"
                 placeholder="your@email.com"
                 value={invoice.fromEmail}
-                onChange={(e) => onUpdateInvoice({ fromEmail: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdateInvoice({ fromEmail: value });
+                  validateField('fromEmail', value);
+                }}
+                className={validationErrors.fromEmail ? "border-destructive" : ""}
               />
+              {validationErrors.fromEmail && (
+                <div className="flex items-center text-sm text-destructive mt-1">
+                  <AlertCircle className="h-4 w-4 mr-1" />
+                  {validationErrors.fromEmail}
+                </div>
+              )}
+              <div className="text-xs text-muted-foreground mt-1">
+                Format: name@company.com
+              </div>
             </div>
             <div className="md:col-span-2">
               <Label htmlFor="fromAddress">Address</Label>
@@ -113,8 +175,19 @@ export function InvoiceForm({
                 data-testid="input-client-name"
                 placeholder="Client Company Name"
                 value={invoice.clientName}
-                onChange={(e) => onUpdateInvoice({ clientName: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdateInvoice({ clientName: value });
+                  validateField('clientName', value);
+                }}
+                className={validationErrors.clientName ? "border-destructive" : ""}
               />
+              {validationErrors.clientName && (
+                <div className="flex items-center text-sm text-destructive mt-1">
+                  <AlertCircle className="h-4 w-4 mr-1" />
+                  {validationErrors.clientName}
+                </div>
+              )}
             </div>
             <div>
               <Label htmlFor="clientEmail">Client Email</Label>
@@ -124,8 +197,22 @@ export function InvoiceForm({
                 type="email"
                 placeholder="client@company.com"
                 value={invoice.clientEmail || ""}
-                onChange={(e) => onUpdateInvoice({ clientEmail: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdateInvoice({ clientEmail: value });
+                  validateField('clientEmail', value);
+                }}
+                className={validationErrors.clientEmail ? "border-destructive" : ""}
               />
+              {validationErrors.clientEmail && (
+                <div className="flex items-center text-sm text-destructive mt-1">
+                  <AlertCircle className="h-4 w-4 mr-1" />
+                  {validationErrors.clientEmail}
+                </div>
+              )}
+              <div className="text-xs text-muted-foreground mt-1">
+                Optional - Format: name@company.com
+              </div>
             </div>
             <div className="md:col-span-2">
               <Label htmlFor="clientAddress">Client Address</Label>
@@ -159,8 +246,19 @@ export function InvoiceForm({
                 data-testid="input-invoice-number"
                 placeholder="INV-001"
                 value={invoice.number}
-                onChange={(e) => onUpdateInvoice({ number: e.target.value })}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onUpdateInvoice({ number: value });
+                  validateField('number', value);
+                }}
+                className={validationErrors.number ? "border-destructive" : ""}
               />
+              {validationErrors.number && (
+                <div className="flex items-center text-sm text-destructive mt-1">
+                  <AlertCircle className="h-4 w-4 mr-1" />
+                  {validationErrors.number}
+                </div>
+              )}
             </div>
             <div>
               <Label htmlFor="issueDate">Issue Date *</Label>
@@ -218,7 +316,14 @@ export function InvoiceForm({
                     placeholder="Website Design"
                     value={item.description}
                     onChange={(e) => updateLineItem(index, 'description', e.target.value)}
+                    className={!item.description && item.description !== "" ? "border-orange-300" : ""}
                   />
+                  {!item.description && item.description !== "" && (
+                    <div className="flex items-center text-sm text-orange-600 mt-1">
+                      <AlertCircle className="h-3 w-3 mr-1" />
+                      Description is required
+                    </div>
+                  )}
                 </div>
                 <div className="col-span-2">
                   {index === 0 && <Label className="block mb-2">Qty *</Label>}

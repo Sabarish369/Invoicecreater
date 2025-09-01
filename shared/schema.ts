@@ -14,12 +14,12 @@ export const lineItemSchema = z.object({
 export const invoiceSchema = z.object({
   // Your information
   fromName: z.string().min(1, "Business/Your name is required"),
-  fromEmail: z.string().email("Valid email is required"),
+  fromEmail: z.string().email("Please enter a valid email address"),
   fromAddress: z.string().optional(),
   
   // Client information
   clientName: z.string().min(1, "Client name is required"),
-  clientEmail: z.string().email().optional().or(z.literal("")),
+  clientEmail: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
   clientAddress: z.string().optional(),
   
   // Invoice details
