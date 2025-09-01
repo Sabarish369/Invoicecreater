@@ -38,6 +38,30 @@ export function InvoiceForm({
     mode: "onChange", // Enable real-time validation
   });
 
+  // Get all current validation errors
+  const getAllValidationErrors = () => {
+    const errors: string[] = [];
+    
+    if (!invoice.fromName) errors.push("Business/Your name is required");
+    if (!invoice.fromEmail) errors.push("Your email is required");
+    else if (invoice.fromEmail && !invoice.fromEmail.includes('@')) errors.push("Your email format is invalid");
+    
+    if (!invoice.clientName) errors.push("Client name is required");
+    if (invoice.clientEmail && invoice.clientEmail !== '' && !invoice.clientEmail.includes('@')) {
+      errors.push("Client email format is invalid");
+    }
+    
+    if (!invoice.number) errors.push("Invoice number is required");
+    
+    invoice.lineItems.forEach((item, index) => {
+      if (!item.description) errors.push(`Line item ${index + 1} description is required`);
+      if (item.quantity <= 0) errors.push(`Line item ${index + 1} quantity must be greater than 0`);
+      if (item.rate < 0) errors.push(`Line item ${index + 1} rate must be positive`);
+    });
+    
+    return errors;
+  };
+
   // Validate individual fields and show feedback
   const validateField = (field: string, value: any) => {
     try {
@@ -85,8 +109,32 @@ export function InvoiceForm({
     onUpdateInvoice({ lineItems: newLineItems });
   };
 
+  const currentErrors = getAllValidationErrors();
+
   return (
     <div className="space-y-6">
+      {/* Error Summary */}
+      {currentErrors.length > 0 && (
+        <Card className="border-destructive bg-destructive/5">
+          <CardHeader>
+            <CardTitle className="flex items-center text-destructive">
+              <AlertCircle className="mr-2 h-5 w-5" />
+              Please fix the following errors:
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-1">
+              {currentErrors.map((error, index) => (
+                <li key={index} className="text-sm text-destructive flex items-center">
+                  <span className="w-2 h-2 bg-destructive rounded-full mr-2"></span>
+                  {error}
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Your Information Section */}
       <Card>
         <CardHeader>
@@ -109,12 +157,12 @@ export function InvoiceForm({
                   onUpdateInvoice({ fromName: value });
                   validateField('fromName', value);
                 }}
-                className={validationErrors.fromName ? "border-destructive" : ""}
+                className={!invoice.fromName ? "border-destructive bg-destructive/5" : validationErrors.fromName ? "border-destructive" : ""}
               />
-              {validationErrors.fromName && (
+              {(!invoice.fromName || validationErrors.fromName) && (
                 <div className="flex items-center text-sm text-destructive mt-1">
                   <AlertCircle className="h-4 w-4 mr-1" />
-                  {validationErrors.fromName}
+                  {validationErrors.fromName || "Business/Your name is required"}
                 </div>
               )}
             </div>
@@ -131,12 +179,12 @@ export function InvoiceForm({
                   onUpdateInvoice({ fromEmail: value });
                   validateField('fromEmail', value);
                 }}
-                className={validationErrors.fromEmail ? "border-destructive" : ""}
+                className={!invoice.fromEmail ? "border-destructive bg-destructive/5" : validationErrors.fromEmail ? "border-destructive" : ""}
               />
-              {validationErrors.fromEmail && (
+              {(!invoice.fromEmail || validationErrors.fromEmail) && (
                 <div className="flex items-center text-sm text-destructive mt-1">
                   <AlertCircle className="h-4 w-4 mr-1" />
-                  {validationErrors.fromEmail}
+                  {validationErrors.fromEmail || "Your email is required"}
                 </div>
               )}
               <div className="text-xs text-muted-foreground mt-1">
@@ -180,12 +228,12 @@ export function InvoiceForm({
                   onUpdateInvoice({ clientName: value });
                   validateField('clientName', value);
                 }}
-                className={validationErrors.clientName ? "border-destructive" : ""}
+                className={!invoice.clientName ? "border-destructive bg-destructive/5" : validationErrors.clientName ? "border-destructive" : ""}
               />
-              {validationErrors.clientName && (
+              {(!invoice.clientName || validationErrors.clientName) && (
                 <div className="flex items-center text-sm text-destructive mt-1">
                   <AlertCircle className="h-4 w-4 mr-1" />
-                  {validationErrors.clientName}
+                  {validationErrors.clientName || "Client name is required"}
                 </div>
               )}
             </div>
@@ -251,12 +299,12 @@ export function InvoiceForm({
                   onUpdateInvoice({ number: value });
                   validateField('number', value);
                 }}
-                className={validationErrors.number ? "border-destructive" : ""}
+                className={!invoice.number ? "border-destructive bg-destructive/5" : validationErrors.number ? "border-destructive" : ""}
               />
-              {validationErrors.number && (
+              {(!invoice.number || validationErrors.number) && (
                 <div className="flex items-center text-sm text-destructive mt-1">
                   <AlertCircle className="h-4 w-4 mr-1" />
-                  {validationErrors.number}
+                  {validationErrors.number || "Invoice number is required"}
                 </div>
               )}
             </div>
