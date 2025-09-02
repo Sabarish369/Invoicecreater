@@ -52,17 +52,17 @@ export default function Pricing() {
         <div className="max-w-5xl mx-auto">
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             {/* Free Plan */}
-            <Card className="relative">
+            <Card className="relative border-0 shadow-xl bg-gradient-to-br from-card to-card/80 hover:shadow-2xl transition-all duration-500 hover:scale-105">
               <CardHeader className="text-center pb-8">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-                  <Zap className="h-10 w-10 text-primary" />
+                <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/10 shadow-lg">
+                  <Zap className="h-12 w-12 text-primary" />
                 </div>
-                <CardTitle className="text-2xl">Free</CardTitle>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$0</span>
-                  <span className="text-muted-foreground">/forever</span>
+                <CardTitle className="text-3xl font-bold">Free</CardTitle>
+                <div className="mt-6">
+                  <span className="text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">$0</span>
+                  <span className="text-muted-foreground text-lg">/forever</span>
                 </div>
-                <p className="text-muted-foreground mt-2">Perfect for getting started</p>
+                <p className="text-muted-foreground mt-3 text-lg">Perfect for getting started</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <ul className="space-y-3">
@@ -106,23 +106,23 @@ export default function Pricing() {
             </Card>
 
             {/* Pro Plan */}
-            <Card className="relative border-primary shadow-lg">
-              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                <div className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium flex items-center">
-                  <Star className="h-4 w-4 mr-1" />
+            <Card className="relative border-2 border-primary/50 shadow-2xl bg-gradient-to-br from-primary/5 via-card to-card/80 hover:shadow-primary/20 transition-all duration-500 hover:scale-105">
+              <div className="absolute -top-5 left-1/2 transform -translate-x-1/2">
+                <div className="bg-gradient-to-r from-primary to-primary/90 text-primary-foreground px-6 py-2 rounded-full text-sm font-semibold flex items-center shadow-lg">
+                  <Star className="h-4 w-4 mr-2 fill-current" />
                   Coming Soon
                 </div>
               </div>
-              <CardHeader className="text-center pb-8 pt-8">
-                <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-                  <Crown className="h-10 w-10 text-primary" />
+              <CardHeader className="text-center pb-8 pt-12">
+                <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primary/80 shadow-xl">
+                  <Crown className="h-12 w-12 text-primary-foreground" />
                 </div>
-                <CardTitle className="text-2xl">Pro</CardTitle>
-                <div className="mt-4">
-                  <span className="text-4xl font-bold">$5</span>
-                  <span className="text-muted-foreground">/month</span>
+                <CardTitle className="text-3xl font-bold">Pro</CardTitle>
+                <div className="mt-6">
+                  <span className="text-5xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">$5</span>
+                  <span className="text-muted-foreground text-lg">/month</span>
                 </div>
-                <p className="text-muted-foreground mt-2">For growing businesses</p>
+                <p className="text-muted-foreground mt-3 text-lg">For growing businesses</p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="text-sm text-muted-foreground mb-4 font-medium">
